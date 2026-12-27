@@ -101,6 +101,7 @@ def init_database(db_path: Path):
 
 def init_admin_key(soul_dir: Path) -> Path:
     """Generate or verify cryptographically random admin secret for Tier-2 signing."""
+    soul_dir.mkdir(parents=True, exist_ok=True)
     key_path = soul_dir / "admin.key"
     if not key_path.exists():
         import secrets
