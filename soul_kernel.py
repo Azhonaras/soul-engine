@@ -1484,7 +1484,9 @@ class SoulKernel:
         try:
             with self._get_conn() as conn:
                 cur = conn.cursor()
-                clean_q = re.sub(r"[^\w\s]", "", query).strip()
+                # Quote each word so FTS5 operators stay literal; OR them so one
+                # missing word doesn't empty the result (bm25 still ranks by match).
+                clean_q = " OR ".join(f'"{t}"' for t in re.findall(r"\w+", query))
                 if clean_q:
                     # Match the FTS table to the doc_list actually built above:
                     # reviewed docs come from memory_set_members, quarantined/raw

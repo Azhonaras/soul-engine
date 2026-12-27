@@ -1,4 +1,4 @@
-"""Regression tests: first install, suggested rollback command."""
+"""Regression tests: first install, suggested rollback command, multi-word keyword recall."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ sys.path.insert(0, str(ROOT))
 import install
 import soul_host
 import soul_mcp_server
-from soul_kernel import SoulKernel
+from soul_kernel import EpisodeInput, SoulKernel
 
 
 class FirstInstallTests(unittest.TestCase):
@@ -63,6 +63,24 @@ class SuggestedRollbackCommandTests(KernelTestCase):
                         self.fail(f"soul-host rejected suggested command: {res['command']}")
                 self.assertEqual(code, 0)
                 self.assertEqual(rollback.call_args.args[0], 3)
+
+
+class KeywordRecallTests(KernelTestCase):
+    def test_bm25_ranks_rare_term_above_common_words(self):
+        # The word-count fallback prefers the decoys (more shared words);
+        # only a working FTS query puts the rare term first.
+        target = "blue green canary rollout"
+        decoys = [f"how does the {w} work" for w in ("printer", "kettle", "garden", "piano", "bicycle")]
+        for text in [target, *decoys]:
+            self.kernel.ingest_experience(EpisodeInput(source_kind="agent", content=text))
+        for query in (
+            "how does the canary work?",   # not every word is in the target
+            "how does the blue-green work",  # hyphenated term
+            "how does the canary work AND",  # FTS5 operator as a plain word
+        ):
+            with self.subTest(query):
+                hits = self.kernel.recall_memories(query, search_mode="bm25", include_quarantined=True)
+                self.assertEqual(hits[0]["content"], target)
 
 
 if __name__ == "__main__":
