@@ -317,7 +317,7 @@ def _tool_soul_rollback(args: dict) -> dict:
             "status": "failed",
             "error": "soul_rollback requires session_id (chat path) or human_event_ref with origin_kind=human (Tier 2 destructive operation).",
             "requires_out_of_band": True,
-            "command": f"soul-host rollback {target_ver}",
+            "command": f"soul-host rollback-identity {target_ver}",
         }
     if session_id and not args.get("human_event_ref"):
         try:
@@ -333,7 +333,7 @@ def _tool_soul_rollback(args: dict) -> dict:
                 "status": "rejected",
                 "error": str(exc),
                 "requires_out_of_band": True,
-                "command": f"soul-host rollback {target_ver}",
+                "command": f"soul-host rollback-identity {target_ver}",
             }
         except Exception as exc:
             return {"status": "failed", "error": str(exc)}
@@ -343,7 +343,7 @@ def _tool_soul_rollback(args: dict) -> dict:
             "status": "failed",
             "error": gate,
             "requires_out_of_band": True,
-            "command": f"soul-host rollback {target_ver}",
+            "command": f"soul-host rollback-identity {target_ver}",
         }
     try:
         new_state = get_kernel().rollback_to_version(int(target_ver), operator_reason=reason)
@@ -840,7 +840,7 @@ TOOLS = [
     },
     {
         "name": "soul_rollback",
-        "description": "Revert the soul state and active identity traits to a previous exact version. This is a Tier 2 destructive operation requiring soul_host approval. Out-of-band authorization command: 'soul-host rollback <version>'.",
+        "description": "Revert the soul state and active identity traits to a previous exact version. This is a Tier 2 destructive operation requiring soul_host approval. Out-of-band authorization command: 'soul-host rollback-identity <version>'.",
         "inputSchema": {
             "type": "object",
             "properties": {

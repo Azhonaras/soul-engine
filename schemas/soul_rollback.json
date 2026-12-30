@@ -1,6 +1,6 @@
 {
   "name": "soul_rollback",
-  "description": "Revert the soul state and active identity traits to a previous exact version. This is a Tier 2 destructive operation requiring soul_host approval. Out-of-band authorization command: 'soul-host rollback <version>'.",
+  "description": "Revert the soul state and active identity traits to a previous exact version. This is a Tier 2 destructive operation requiring soul_host approval. Out-of-band authorization command: 'soul-host rollback-identity <version>'.",
   "inputSchema": {
     "type": "object",
     "properties": {
